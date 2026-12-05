@@ -102,6 +102,8 @@
         try { parent.postMessage({ type: 'bw:opening-stage3' }, '*'); } catch (_) {}
         const fg0 = window.__BW && window.__BW.fgPass;
         if (fg0 && fg0.uniforms && fg0.uniforms.uEnableOverlay) fg0.uniforms.uEnableOverlay.value = 0;
+        const pc0 = window.__BW && window.__BW.components && window.__BW.components.portalCircle;
+        if (pc0) pc0.visible = false;
         const seg = mgr.segments && mgr.segments.find(s => s.id === 'stage3');
         if (seg && seg.holdTrigger) {
           seg.holdTrigger.showAt = 0.94;
@@ -133,6 +135,8 @@
           // 去掉 Zero 原版前景里的 3D 手；只保留盲文卡/燃烧/隧道
           const fg = window.__BW && window.__BW.fgPass;
           if (fg && fg.uniforms && fg.uniforms.uEnableOverlay) fg.uniforms.uEnableOverlay.value = 0;
+          const pc = window.__BW && window.__BW.components && window.__BW.components.portalCircle;
+          if (pc) pc.visible = false;
           if (done) return;
           if (window.__BWStage !== 'stage3') return;
           if (!sweepStart) sweepStart = performance.now();
