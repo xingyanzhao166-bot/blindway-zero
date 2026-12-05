@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>脚下有路，为何难行？| 城市盲道的困局与出路</title>
+<meta name="description" content="RAEC 2025 全国助残日数据特稿：沿着晨晨的 750 米夜路，走进城市盲道的困局与出路。">
+<meta name="theme-color" content="#07110d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/story/scrolly.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<!-- fixed image stage -->
+<div id="film-stage">
+  <canvas id="frame-canvas" aria-hidden="true"></canvas>
+  <canvas id="shard-canvas" aria-hidden="true"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+</div>
+
+<!-- map stage -->
+<div id="map-stage" aria-hidden="true">
+  <div id="map-inner">
+    <img id="map-image" src="./assets/story/wuhan-3d.webp" alt="武汉六处盲道调研点位">
+    <div id="map-pins"></div>
+  </div>
+  <video id="map-video" src="./assets/story/map/wuhan-3d.mp4" muted playsinline preload="metadata"></video>
+  <div id="map-scrim"></div>
+  <div id="map-copy">
+    <div class="kicker">750m · 六个现场</div>
+    <h2>我们在武汉的六个地方，<br><span>走了同样的路。</span></h2>
+    <p>点击地图上的光点，查看每处现场的实景与调研发现。</p>
+    <button id="read-all-map" class="cta">阅读全文 · 查看全部图表</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<header id="hud">
+  <div id="chapter" class="glass-pill"><span class="num">序</span><span class="line"></span><span class="title">0m</span></div>
+  <div id="ruler" aria-hidden="true"><div id="ruler-fill"></div><div id="ruler-ticks"></div></div>
+  <div id="hud-right">
+    <div id="meter" class="glass-pill"><span id="meter-num">000</span><span class="unit">/750m</span></div>
+    <button id="audio-btn" class="glass-pill icon-btn" aria-label="声音开关">♪</button>
+  </div>
+</header>
+
+<!-- fixed story copy -->
+<div id="story-ui">
+  <div id="copy">
+    <div id="scene-kicker" class="kicker"></div>
+    <h1 id="scene-title"></h1>
+    <p id="scene-lead"></p>
+    <blockquote id="scene-quote"></blockquote>
+  </div>
+  <div id="chips" role="list"></div>
+  <div id="hotspots"></div>
+  <div id="scroll-hint">向下滚动 · 走进她的夜路 <span>↓</span></div>
+</div>
+
+<!-- end-of-act info panel -->
+<div id="act-panel" role="dialog" aria-label="本幕信息">
+  <button class="panel-close" aria-label="关闭">✕</button>
+  <div class="panel-inner"></div>
+</div>
+<button id="panel-open" type="button">本幕信息</button>
+
+<!-- hold gate -->
+<div id="hold" aria-hidden="true">
+  <div class="hold-inner">
+    <div id="hold-ring">
+      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"></circle><circle class="fill" cx="60" cy="60" r="52"></circle></svg>
+      <span class="dot"></span>
+    </div>
+    <div id="hold-label">长按 · 敲下盲杖</div>
+    <div id="hold-sub">她敲下去，才知道这里没有路。</div>
+    <button id="hold-skip">跳过</button>
+  </div>
+</div>
+
+<!-- data card modal -->
+<div id="modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button class="modal-close" aria-label="关闭">✕</button>
+    <div class="modal-inner"></div>
+  </div>
+</div>
+
+<!-- intro -->
+<div id="intro">
+  <div class="intro-inner">
+    <div class="intro-kicker">RAEC · 2025 全国助残日 · 数据新闻</div>
+    <h1>脚下有路，<br><span>为何难行？</span></h1>
+    <p>晨晨的 750 米夜路。一条本该可靠的安全之路，正在变得不再可靠。</p>
+    <button id="intro-start">开始 · 走进她的夜路</button>
+    <small>滚动或点击开始；建议开启声音</small>
+  </div>
+</div>
+<!-- act-end interaction gate -->
+<div id="scene-gate">
+  <div class="gate-bar">
+    <div class="gate-kicker">本幕信息</div>
+    <div class="gate-text" id="gate-text">点击画面中的光点，查看本幕信息</div>
+    <button id="gate-continue" type="button" disabled>继续</button>
+  </div>
+</div>
+<div id="three-hotspots"></div>
+<!-- full article -->
+<div id="article">
+  <button id="article-close" aria-label="关闭全文">✕</button>
+  <iframe title="完整报道" loading="lazy"></iframe>
+</div>
+
+<!-- small persistent article pill -->
+<button id="read-all" class="cta small">阅读全文</button>
+
+<audio id="amb" loop preload="none" src="./assets/audio/amb_stage1.mp3"></audio>
+
+<main id="scroll" aria-hidden="true"></main>
+
+<script type="module" src="./assets/story/film3d.js"></script>
+<script src="./assets/story/scrolly.js" defer></script>
+</body>
+</html>

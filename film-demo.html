@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>750 米 · 2 秒预览</title>
+<style>
+  :root{--green:#1c4839;--mint:#d4f6eb;--amber:#f0b429;--cream:#f5f0e8}
+  html,body{margin:0;height:100%;overflow:hidden;background:#07110d}
+  body{
+    background: linear-gradient(180deg, #2d6a54 0%, #4f8f7a 20%, #8fc9b8 48%, #d4f6eb 78%, #eefcf7 100%);
+    font-family:"PingFang SC","Noto Sans SC",system-ui,sans-serif;color:var(--cream)
+  }
+  #film{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .hud{position:fixed;inset:0;pointer-events:none}
+  .kicker{position:absolute;left:40px;top:34px;font-size:11px;letter-spacing:.28em;color:rgba(245,240,232,.65)}
+  .counter{position:absolute;left:40px;bottom:54px;font-family:"Songti SC",serif;font-size:44px;line-height:1;color:var(--cream)}
+  .counter small{display:block;margin-top:10px;font-family:"PingFang SC",sans-serif;font-size:13px;letter-spacing:.12em;color:rgba(245,240,232,.55)}
+  .hint{position:absolute;right:40px;bottom:54px;font-size:11px;letter-spacing:.22em;color:rgba(245,240,232,.5);text-align:right}
+  .vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(4,10,8,.45) 100%)}
+  .fade{position:fixed;inset:0;pointer-events:none;background:#07110d;opacity:0;transition:opacity .18s linear}
+</style>
+</head>
+<body>
+<canvas id="film"></canvas>
+<div class="vignette"></div>
+<div class="hud">
+  <div class="kicker">2 秒预览 · 晨晨的 750 米</div>
+  <div class="counter">750<span style="font-size:18px;margin-left:6px">m</span><small>12 分钟，还是 30 分钟？</small></div>
+  <div class="hint">沿着盲道走<br>滚动预览</div>
+</div>
+<div class="fade" id="fade"></div>
+
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+
+const canvas = document.getElementById('film');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x9fd8c4, 0.028);
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 120);
+camera.position.set(0, 1.45, 4.6);
+camera.lookAt(0, 0.45, -12);
+
+/* ---------- lights ---------- */
+scene.add(new THREE.HemisphereLight(0xd4f6eb, 0x0b1b15, 2.2));
+const sun = new THREE.DirectionalLight(0xffe6b0, 2.2);
+sun.position.set(-6, 8, 4);
+scene.add(sun);
+const stripLight = new THREE.PointLight(0xf0b429, 2.4, 12, 2);
+stripLight.position.set(0, 0.5, 2);
+scene.add(stripLight);
+
+/* ---------- ground ---------- */
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(40, 120),
+  new THREE.MeshStandardMaterial({ color: 0x21332c, roughness: 0.92, metalness: 0.02 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.z = -45;
+scene.add(ground);
+
+/* subtle sidewalk seams */
+const seamMat = new THREE.MeshBasicMaterial({ color: 0x15251f });
+for (let z = 3; z > -50; z -= 2.4) {
+  const seam = new THREE.Mesh(new THREE.BoxGeometry(9, 0.005, 0.018), seamMat);
+  seam.position.set(0, 0.006, z);
+  scene.add(seam);
+}
+
+/* ---------- tactile paving strip ---------- */
+const tileGeo = new THREE.BoxGeometry(0.62, 0.028, 0.62);
+const tileMat = new THREE.MeshStandardMaterial({
+  color: 0xf0b429, emissive: 0x8a5a00, emissiveIntensity: 0.35,
+  roughness: 0.55, metalness: 0.05
+});
+const tiles = new THREE.InstancedMesh(tileGeo, tileMat, 90);
+const dummy = new THREE.Object3D();
+for (let i = 0; i < 90; i++) {
+  dummy.position.set(0, 0.015, 3 - i * 0.62);
+  dummy.updateMatrix();
+  tiles.setMatrixAt(i, dummy.matrix);
+}
+scene.add(tiles);
+
+/* tactile bumps — a few rows of small dots near the camera */
+const bumpGeo = new THREE.CylinderGeometry(0.035, 0.035, 0.012, 8);
+const bumpMat = new THREE.MeshStandardMaterial({ color: 0xffc94a, emissive: 0x7a4a00, emissiveIntensity: 0.5, roughness: 0.5 });
+const bumps = new THREE.InstancedMesh(bumpGeo, bumpMat, 120);
+let bi = 0;
+for (let z = 2.8; z > -6; z -= 0.62) {
+  for (const x of [-0.18, 0, 0.18]) {
+    for (const dz of [-0.18, 0, 0.18]) {
+      if (bi >= 120) break;
+      dummy.position.set(x, 0.032, z + dz);
+      dummy.updateMatrix();
+      bumps.setMatrixAt(bi++, dummy.matrix);
+    }
+  }
+}
+bumps.count = bi;
+scene.add(bumps);
+
+/* ---------- low-poly city edges ---------- */
+const buildingMat = new THREE.MeshStandardMaterial({ color: 0x244a3d, roughness: 0.9, metalness: 0.05 });
+const buildingMat2 = new THREE.MeshStandardMaterial({ color: 0x1a3a30, roughness: 0.95 });
+for (let i = 0; i < 16; i++) {
+  const h = 2.5 + Math.random() * 6;
+  const w = 1.6 + Math.random() * 2.4;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), i % 2 ? buildingMat : buildingMat2);
+  const side = i % 2 ? 1 : -1;
+  b.position.set(side * (7 + Math.random() * 4), h / 2 - 0.1, -8 - i * 4.2);
+  scene.add(b);
+}
+
+/* trees */
+const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1d, roughness: 1 });
+const leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6b52, roughness: 0.9 });
+for (let i = 0; i < 10; i++) {
+  const side = i % 2 ? 1 : -1;
+  const x = side * (4.2 + Math.random() * 1.6);
+  const z = -3 - i * 4.8;
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 1.6, 6), trunkMat);
+  trunk.position.set(x, 0.8, z);
+  scene.add(trunk);
+  const crown = new THREE.Mesh(new THREE.ConeGeometry(0.75, 2.2, 7), leafMat);
+  crown.position.set(x, 2.2, z);
+  scene.add(crown);
+}
+
+/* ---------- a distant subway entrance ---------- */
+const station = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.5, 1.6), new THREE.MeshStandardMaterial({ color: 0x18342b, roughness: 0.8 }));
+station.position.set(2.4, 0.75, -22);
+scene.add(station);
+const stationGlow = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 0.22), new THREE.MeshBasicMaterial({ color: 0xf0b429, transparent: true, opacity: 0.8 }));
+stationGlow.position.set(2.4, 1.2, -21.17);
+scene.add(stationGlow);
+
+/* ---------- white cane, first-person ---------- */
+const cane = new THREE.Group();
+cane.position.set(0.7, -0.2, -1.0);
+const caneDir = new THREE.Vector3(-0.55, -0.7, -1.0);
+const caneLen = caneDir.length();
+const caneMid = caneDir.clone().multiplyScalar(0.5);
+const caneShaft = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.015, 0.015, caneLen, 8),
+  new THREE.MeshStandardMaterial({ color: 0xf5f0e8, roughness: 0.42, metalness: 0.08 })
+);
+caneShaft.position.copy(caneMid);
+caneShaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), caneDir.clone().normalize());
+const caneTip = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.017, 0.017, 0.11, 8),
+  new THREE.MeshStandardMaterial({ color: 0xd94b3a, roughness: 0.5 })
+);
+caneTip.position.copy(caneDir);
+caneTip.quaternion.copy(caneShaft.quaternion);
+cane.add(caneShaft, caneTip);
+camera.add(cane);
+scene.add(camera);
+
+/* ---------- animation: 2s loop ---------- */
+const clock = new THREE.Clock();
+const fade = document.getElementById('fade');
+function smooth(t){ return t * t * (3 - 2 * t); }
+
+function animate() {
+  requestAnimationFrame(animate);
+  const t = (clock.getElapsedTime() % 2.0);
+  const k = smooth(t / 2.0);
+
+  // slow forward glide; the tiny reset is hidden by the film grain / short loop
+  camera.position.z = 4.6 - 0.55 * k;
+  camera.position.x = Math.sin(t * Math.PI) * 0.03;
+  camera.rotation.z = Math.sin(t * Math.PI * 2) * 0.002;
+
+  // cane tap
+  cane.rotation.x = Math.sin(t * Math.PI * 2) * 0.05;
+
+  // strip pulse + light travels
+  tileMat.emissiveIntensity = 0.30 + 0.18 * (0.5 + 0.5 * Math.sin(t * Math.PI * 2));
+  stripLight.position.z = 2 - 4 * k;
+  stripLight.intensity = 2.2 + Math.sin(t * Math.PI * 2) * 0.4;
+
+  // tiny loop fade at the very end
+  fade.style.opacity = t > 1.86 ? String((t - 1.86) / 0.14) : '0';
+
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>盲道 · 六个现场</title>
+<meta name="theme-color" content="#05080a" />
+<link rel="stylesheet" href="./main.css" />
+<style>
+  html,body{height:100%;margin:0;overflow:hidden;background:#05080a!important}
+  #bg-gradient{display:none!important}
+  #map-boot-cover{position:fixed;inset:0;z-index:99999;background:#05080a;pointer-events:none}
+  #map-boot-cover.is-off{display:none}
+  #webgl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:auto;touch-action:none}
+  #ui-container{position:fixed;inset:0;z-index:2;pointer-events:none}
+  #ui-container > *{display:none!important}
+  #cloud-cover{display:none!important}
+  #cloud-cover.is-off{opacity:0}
+  #cloud-cover:before,#cloud-cover:after{content:'';position:absolute;width:70vw;height:46vh;border-radius:50%;filter:blur(45px);background:rgba(255,255,255,.92);animation:clouddrift 7s ease-in-out infinite alternate}
+  #cloud-cover:before{left:-18vw;top:12vh}
+  #cloud-cover:after{right:-20vw;bottom:8vh;background:rgba(255,248,235,.88);animation-delay:-3s}
+  @keyframes clouddrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(6vw,-3vh,0) scale(1.08)}}
+  #map-ui{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .6s ease}
+  #map-ui.is-on{opacity:1}
+  #map-cover{position:fixed;left:0;right:0;bottom:0;height:19vh;z-index:6;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(5,8,10,.94) 55%,#05080a 100%)}
+  #map-ui .map-head{position:absolute;left:clamp(22px,5vw,76px);top:clamp(28px,8vh,80px);pointer-events:none}
+  #map-ui .kicker{font:10px/1 'PingFang SC',sans-serif;letter-spacing:.28em;color:#f0b429}
+  #map-ui h1{font-family:'Songti SC','Noto Serif SC',serif;font-size:clamp(32px,4.4vw,60px);line-height:1.15;color:#fff;margin:14px 0 12px;font-weight:700}
+  #map-ui p{max-width:520px;font-size:13px;line-height:1.9;color:rgba(245,240,232,.62);margin:0}
+  .zero-pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;border:0;background:none;padding:0;display:flex;align-items:center;gap:8px;color:#fff;font-family:'PingFang SC',sans-serif}
+  .zero-pin .dot{position:relative;width:14px;height:14px;border-radius:50%;background:#f0b429;box-shadow:0 0 0 5px rgba(240,180,41,.14),0 0 26px rgba(240,180,41,.7)}
+  .zero-pin .dot::after{content:"";position:absolute;inset:-9px;border:1px solid rgba(240,180,41,.45);border-radius:50%;animation:zp 2.4s ease-out infinite}
+  @keyframes zp{0%{transform:scale(.7);opacity:.9}70%,100%{transform:scale(1.6);opacity:0}}
+  .zero-pin name,.zero-pin .name{white-space:nowrap;font-size:11px;letter-spacing:.08em;padding:5px 9px;border:1px solid rgba(212,246,235,.2);border-radius:999px;background:rgba(6,15,12,.78);backdrop-filter:blur(10px);opacity:0;transform:translateX(-4px);transition:.25s}
+  .zero-pin:hover .name,.zero-pin:focus-visible .name{opacity:1;transform:none}
+  #map-modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(3,8,7,.72);backdrop-filter:blur(10px)}
+  #map-modal.is-on{display:flex}
+  .map-card{position:relative;width:min(900px,94vw);max-height:88vh;overflow:auto;border:1px solid rgba(255,230,168,.25);border-radius:20px;background:linear-gradient(180deg,rgba(15,35,28,.98),rgba(6,15,12,.98));box-shadow:0 30px 90px rgba(0,0,0,.55);color:#f5f0e8}
+  .map-card img{width:100%;display:block;background:#0b1712}
+  .map-card .body{padding:20px 24px 24px}
+  .map-card .kicker{font:9px/1 'Menlo',monospace;letter-spacing:.2em;color:#f0b429;margin-bottom:8px}
+  .map-card h3{font-family:'Songti SC','Noto Serif SC',serif;font-size:26px;margin:0 0 10px;color:#fff}
+  .map-card p{font-size:13px;line-height:1.9;color:rgba(245,240,232,.72);margin:0}
+  .map-close{position:absolute;top:12px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(6,15,12,.72);color:#f5f0e8;font-size:18px;cursor:pointer}
+  #map-next{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:99999;pointer-events:auto;cursor:pointer;border:1px solid rgba(240,180,41,.55);background:rgba(6,15,12,.8);color:#f0b429;border-radius:999px;padding:12px 22px;font:11px/1 'PingFang SC',sans-serif;letter-spacing:.16em;backdrop-filter:blur(14px);opacity:0;transition:opacity .4s}
+  #map-next.is-on{opacity:1}
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+<script>try{sessionStorage.removeItem("zero:resume");}catch(_){}</script>
+<script type="module" crossorigin src="./main.js"></script>
+</head>
+<body>
+<canvas id="webgl" role="img" aria-label="武汉六个调研现场"></canvas>
+<div id="map-boot-cover"></div>
+<div id="ui-container"></div>
+
+<div id="map-ui">
+  <div class="map-head">
+    <div class="kicker">图 4 · 实地调研地图</div>
+    <h1>六个调研现场</h1>
+    <p>为了回答这些问题，我们在武汉市范围内开展了实地调研，覆盖商业区、文教区、住宅区、景区、交通枢纽及视障学校周边等六类区域，以系统评估城市盲道现状。</p>
+  </div>
+  <div id="zero-pins"></div>
+</div>
+<button id="map-next" type="button">继续下滑 · 完整文字版</button>
+<div id="map-cover"></div>
+<div id="map-modal"><div class="map-card"><button class="map-close" type="button">✕</button><img id="map-img" alt=""><div class="body"><div class="kicker"></div><h3></h3><p></p></div></div></div>
+<script>
+(() => {
+  window.onerror = (msg) => { const m=String(msg); if (m.includes('redraw') || m.includes('isReady')) return true; return false; };
+  const PINS = [
+    {name:'华中科技大学', area:'文教区', img:'./assets/story/images/华中科技大学.png', x:0.36, y:0.58},
+    {name:'光谷广场', area:'商业区', img:'./assets/story/images/光谷广场.png', x:0.46, y:0.66},
+    {name:'湖北省博物馆', area:'景区', img:'./assets/story/images/湖北省博.png', x:0.55, y:0.5},
+    {name:'盲童学校', area:'视障学校周边', img:'./assets/story/images/盲童学校.png', x:0.62, y:0.6},
+    {name:'二七街道', area:'住宅区', img:'./assets/story/images/二七街道.png', x:0.5, y:0.38},
+    {name:'汉口火车站', area:'交通枢纽', img:'./assets/story/images/汉口火车站.png', x:0.7, y:0.44},
+  ];
+  const wrap = document.getElementById('zero-pins');
+  for (const p of PINS) {
+    const b=document.createElement('button'); b.type='button'; b.className='zero-pin';
+    b.style.left=(p.x*100)+'%'; b.style.top=(p.y*100)+'%';
+    b.innerHTML=`<span class="dot"></span><span class="name">${p.name}</span>`;
+    b.addEventListener('click', ()=>{
+      document.querySelector('#map-modal img').src=p.img;
+      document.querySelector('#map-modal .kicker').textContent='实地调研 · '+p.area;
+      document.querySelector('#map-modal h3').textContent=p.name;
+      document.querySelector('#map-modal p').textContent='图4：《实地调研地图》——点击标记查看各点位实景';
+      document.getElementById('map-modal').classList.add('is-on');
+    });
+    wrap.appendChild(b);
+  }
+  document.querySelector('.map-close').addEventListener('click', ()=>document.getElementById('map-modal').classList.remove('is-on'));
+  document.getElementById('map-modal').addEventListener('click', e=>{ if(e.target.id==='map-modal') e.currentTarget.classList.remove('is-on'); });
+  document.getElementById('map-next').addEventListener('click', ()=>parent.postMessage({type:'bw:map-done'}, '*'));
+  addEventListener('pointerdown', ()=>parent.postMessage({type:'bw:gesture'},'*'), {once:true});
+  addEventListener('wheel', (e) => { if (reachedMap && e.deltaY > 0) parent.postMessage({type:'bw:map-done'}, '*'); }, { passive: true });
+
+  let reachedMap = false;
+  function showMap() {
+    if (reachedMap) return;
+    reachedMap = true;
+    document.getElementById('map-next').classList.add('is-on');
+    document.getElementById('map-ui').classList.add('is-on');
+    const bc=document.getElementById('map-boot-cover');
+    if(bc) bc.classList.add('is-off');
+    parent.postMessage({type:'bw:map-ready'},'*');
+  }
+  function hideText() {
+    const bw = window.__BW;
+    if (bw && bw.components && bw.components.textLayout && bw.components.textLayout.group) bw.components.textLayout.group.visible = false;
+  }
+  function activate() {
+    const mgr = window.__BWStageMgr;
+    if (!mgr) { setTimeout(activate, 300); return; }
+    try { const p = mgr.skipTo('stage5'); if (p && p.catch) p.catch(()=>{}); } catch(_) {}
+    // no cloud/stage4 sweep: the long-press is the transition; this page is preloaded at stage5
+    const iv=setInterval(()=>{ hideText(); if (window.__BWStage === 'stage5') { clearInterval(iv); showMap(); } }, 300);
+  }
+
+  setTimeout(activate, 3200);
+  setInterval(()=>{ hideText(); if (window.__BWStage === 'stage5') showMap(); }, 400);
+})();
+</script>
+</body>
+</html>

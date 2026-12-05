@@ -1,0 +1,76 @@
+{
+  "width": 1280,
+  "height": 720,
+  "sequences": [
+    {
+      "id": "00",
+      "label": "雨夜 / 开场",
+      "count": 61,
+      "dir": "assets/story/ai/00",
+      "poster": "assets/story/ai/00/poster.webp"
+    },
+    {
+      "id": "01",
+      "label": "出门 / 展开盲杖",
+      "count": 122,
+      "dir": "assets/story/ai/01",
+      "poster": "assets/story/ai/01/poster.webp"
+    },
+    {
+      "id": "02",
+      "label": "纸上 / 手与盲文",
+      "count": 101,
+      "dir": "assets/story/ai/02",
+      "poster": "assets/story/ai/02/poster.webp"
+    },
+    {
+      "id": "03",
+      "label": "第一段干净盲道",
+      "count": 122,
+      "dir": "assets/story/ai/03",
+      "poster": "assets/story/ai/03/poster.webp"
+    },
+    {
+      "id": "04",
+      "label": "障碍 / 共享单车",
+      "count": 101,
+      "dir": "assets/story/ai/04",
+      "poster": "assets/story/ai/04/poster.webp"
+    },
+    {
+      "id": "05",
+      "label": "障碍 / 汽车",
+      "count": 101,
+      "dir": "assets/story/ai/05",
+      "poster": "assets/story/ai/05/poster.webp"
+    },
+    {
+      "id": "06",
+      "label": "断头盲道",
+      "count": 122,
+      "dir": "assets/story/ai/06",
+      "poster": "assets/story/ai/06/poster.webp"
+    },
+    {
+      "id": "07",
+      "label": "人群 / 被困住的认知",
+      "count": 122,
+      "dir": "assets/story/ai/07",
+      "poster": "assets/story/ai/07/poster.webp"
+    },
+    {
+      "id": "08",
+      "label": "修复盲道",
+      "count": 101,
+      "dir": "assets/story/ai/08",
+      "poster": "assets/story/ai/08/poster.webp"
+    },
+    {
+      "id": "09",
+      "label": "抵达 / 酒馆",
+      "count": 161,
+      "dir": "assets/story/ai/09",
+      "poster": "assets/story/ai/09/poster.webp"
+    }
+  ]
+}
