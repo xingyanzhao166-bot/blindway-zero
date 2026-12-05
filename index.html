@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>脚下有路，为何难行？| 城市盲道的困局与出路</title>
+<meta name="description" content="RAEC 2025 全国助残日数据特稿：沿着晨晨的 750 米夜路，走进城市盲道的困局与出路。">
+<meta name="theme-color" content="#07110d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/story/scrolly.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body>
+<!-- fixed image stage -->
+<div id="film-stage">
+  <canvas id="frame-canvas" aria-hidden="true"></canvas>
+  <canvas id="shard-canvas" aria-hidden="true"></canvas>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+</div>
+
+<!-- map stage -->
+<div id="map-stage" aria-hidden="true">
+  <div id="map-inner">
+    <img id="map-image" src="./assets/story/wuhan-3d.webp" alt="武汉六处盲道调研点位">
+    <div id="map-pins"></div>
+  </div>
+  <video id="map-video" src="./assets/story/map/wuhan-3d.mp4" muted playsinline preload="metadata"></video>
+  <div id="map-scrim"></div>
+  <div id="map-copy">
+    <div class="kicker">图 4 · 实地调研地图</div>
+    <h2>点击地图上的标记<br><span>查看各调研点位实景。</span></h2>
+    <p>为了回答这些问题，我们在武汉市范围内开展了实地调研，覆盖商业区、文教区、住宅区、景区、交通枢纽及视障学校周边等六类区域，以系统评估城市盲道现状。</p>
+    <button id="read-all-map" class="cta">继续下滑 · 完整文字版</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<nav id="chapter-nav" aria-label="章节导航"></nav>
+<header id="hud">
+  <div id="chapter" class="glass-pill"><span class="num">序</span><span class="line"></span><span class="title">0m</span></div>
+  <div id="ruler" aria-hidden="true"><div id="ruler-fill"></div><div id="ruler-ticks"></div></div>
+  <div id="hud-right">
+    <div id="meter" class="glass-pill"><span id="meter-num">000</span><span class="unit">/750m</span></div>
+    <button id="audio-btn" class="glass-pill icon-btn" aria-label="声音开关">♪</button>
+  </div>
+</header>
+
+<!-- fixed story copy -->
+<div id="story-ui">
+  <div id="copy">
+    <div id="scene-kicker" class="kicker"></div>
+    <h1 id="scene-title"></h1>
+    <p id="scene-lead"></p>
+    <blockquote id="scene-quote"></blockquote>
+  </div>
+  <div id="chips" role="list"></div>
+  <div id="hotspots"></div>
+  <div id="scroll-hint">向下滚动 · 走进她的夜路 <span>↓</span></div>
+</div>
+
+<!-- end-of-act info panel -->
+<div id="act-panel" role="dialog" aria-label="本幕信息">
+  <button class="panel-close" aria-label="关闭">✕</button>
+  <div class="panel-inner"></div>
+</div>
+<button id="panel-open" type="button">本幕信息</button>
+
+<!-- AI node panel -->
+<div id="node-panel" role="dialog" aria-label="情节节点">
+  <div class="node-inner">
+    <div class="node-kicker"></div>
+    <h3 class="node-title"></h3>
+    <p class="node-text"></p>
+    <div class="node-head"><span>本节点</span><b data-node-count>0 / 0</b></div>
+    <div class="node-cards"></div>
+    <div class="node-hint">点开全部卡片，自动继续播放</div>
+  </div>
+</div>
+
+<!-- first-person 3D walk panel -->
+<div id="walk-panel" aria-label="第一人称行走控制">
+  <div class="walk-kicker">第一人称 · 盲杖</div>
+  <div class="walk-track-wrap">
+    <div class="walk-track"><div id="walk-fill"></div><div id="walk-knob"></div></div>
+    <b id="walk-pct">0%</b>
+  </div>
+  <button id="walk-forward" type="button">▲ 前进</button>
+  <button id="walk-back" type="button">▼ 后退</button>
+  <div class="walk-note">按住前进 · 走近光点</div>
+</div>
+
+<!-- hold gate -->
+<div id="hold" aria-hidden="true">
+  <div class="hold-inner">
+    <div id="hold-ring">
+      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"></circle><circle class="fill" cx="60" cy="60" r="52"></circle></svg>
+      <span class="dot"></span>
+    </div>
+    <div id="hold-label">长按 · 敲下盲杖</div>
+    <div id="hold-sub">她敲下去，才知道这里没有路。</div>
+    <button id="hold-skip">跳过</button>
+  </div>
+</div>
+
+<!-- data card modal -->
+<div id="modal" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <button class="modal-close" aria-label="关闭">✕</button>
+    <div class="modal-inner"></div>
+  </div>
+</div>
+
+<!-- yellow opening: 99 loader → Zero-shader braille burn → TAP & HOLD → 3D cane draw -->
+<div id="opening" role="dialog" aria-label="开场">
+  <canvas id="opening-canvas" aria-hidden="true"></canvas>
+  <div class="opening-brand">
+    <span class="brand-mark">盲道 · 夜路</span>
+    <span class="brand-line"></span>
+    <span class="brand-sub">RAEC · 2025 · 武汉</span>
+  </div>
+  <div id="opening-flash" aria-hidden="true"></div>
+  <div id="opening-loader">
+    <div id="opening-count">99</div>
+    <div class="loader-meta"><span>夜路加载中</span><span id="opening-pct">99%</span></div>
+  </div>
+  <div id="opening-hold">
+    <div id="opening-hold-ring">
+      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"></circle><circle class="fill" cx="60" cy="60" r="52"></circle></svg>
+      <span class="dot"></span>
+    </div>
+    <div class="hold-label">长按 · TAP &amp; HOLD</div>
+    <div class="hold-sub">把这条路，点亮</div>
+  </div>
+  <div id="opening-draw">
+    <div class="draw-ring">
+      <svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="82"></circle><circle class="fill" cx="100" cy="100" r="82"></circle></svg>
+      <span class="draw-dot"></span>
+    </div>
+    <div class="draw-label">盲杖画一圈</div>
+    <div class="draw-sub">沿着虚线，带她走完这 750 米</div>
+  </div>
+  <div class="opening-foot">
+    <span class="foot-note">长按 · 画圈 · 进入夜路</span>
+    <button id="opening-skip" type="button">跳过</button>
+  </div>
+</div>
+<div id="zero-opening-wrap">
+  <iframe id="zero-opening" title="Zero stage3 · 美钞燃烧"></iframe>
+</div>
+<div id="zero-map-wrap">
+  <iframe id="zero-map" title="Zero 地图"></iframe>
+</div>
+<!-- act-end interaction gate -->
+<div id="scene-gate">
+  <div class="gate-bar">
+    <div class="gate-kicker">本幕互动</div>
+    <div class="gate-text" id="gate-text">向前滚动，走近并点开画面里的光点</div>
+    <div class="gate-progress" id="gate-progress">0 / 0</div>
+    <button id="gate-continue" type="button" disabled>查看全部光点后解锁</button>
+  </div>
+</div>
+<div id="three-hotspots"></div>
+<div id="shard-labels" aria-hidden="true" style="display:none"></div>
+<div id="advance-hold" aria-hidden="true">
+  <div class="advance-inner">
+    <div class="advance-ring" id="advance-ring">
+      <svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="52"></circle><circle class="fill" cx="60" cy="60" r="52"></circle></svg>
+      <span class="dot"></span>
+    </div>
+    <div class="advance-label" id="advance-label">长按 · 进入下一幕</div>
+    <div class="advance-sub" id="advance-sub">把这一步走完</div>
+  </div>
+</div>
+<div id="cursor" aria-hidden="true"><span class="cursor-dot"></span></div>
+<div id="cursor-ring" aria-hidden="true"></div>
+<!-- full article -->
+<div id="article">
+  <button id="article-close" aria-label="关闭全文">✕</button>
+  <iframe title="完整报道" loading="lazy"></iframe>
+</div>
+
+<!-- small persistent article pill -->
+<button id="read-all" class="cta small">阅读全文</button>
+
+<audio id="amb" loop preload="none" src="./assets/audio/light_theme.mp3"></audio>
+
+<main id="scroll" aria-hidden="true"></main>
+<section id="full-story" aria-hidden="true"></section>
+
+<script type="module" src="./assets/story/film3d.js"></script>
+<script type="module" src="./assets/story/burn3d.js"></script>
+<script src="./assets/story/opening.js" defer></script>
+<script src="./assets/story/source.js" defer></script>
+<script src="./assets/story/scrolly.js" defer></script>
+</body>
+</html>
