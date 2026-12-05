@@ -1319,12 +1319,15 @@ body.article-mode { background: #05080a; }
   position: fixed;
   inset: 0;
   z-index: 98;
-  display: none;
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
   background: #0d0902;
-  transition: opacity .85s ease;
+  transition: opacity .85s ease, visibility 0s linear .85s;
 }
-#zero-opening-wrap.is-on { display: block; }
-#zero-opening-wrap.is-off { opacity: 0; pointer-events: none; }
+#zero-opening-wrap.is-on { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity .85s ease, visibility 0s; }
+#zero-opening-wrap.is-off { opacity: 0; visibility: hidden; pointer-events: none; }
 #zero-opening { width: 100%; height: 100%; border: 0; display: block; background: #0d0902; }
 /* Zero-style long-press transition (replaces the shattered mirror) */
 #advance-hold {
@@ -1364,9 +1367,9 @@ body.node-active #hotspots .hotspot .ring {
 .src-figure img { width: 100%; display: block; border-radius: 14px; border: 1px solid rgba(255,255,255,.12); }
 .src-figure figcaption { margin-top: 7px; font-size: 10px; letter-spacing: .04em; color: rgba(245,240,232,.46); }
 /* Zero-engine map iframe */
-#zero-map-wrap { position: fixed; inset: 0; z-index: 94; display: none; background: #05080a; }
-#zero-map-wrap.is-on { display: block; }
-#zero-map-wrap.is-off { display: none; }
+#zero-map-wrap { position: fixed; inset: 0; z-index: 94; display: block; visibility: hidden; opacity: 0; pointer-events: none; background: #05080a; transition: opacity .55s ease, visibility 0s linear .55s; }
+#zero-map-wrap.is-on { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity .55s ease, visibility 0s; }
+#zero-map-wrap.is-off { opacity: 0; visibility: hidden; pointer-events: none; }
 #zero-map { width: 100%; height: 100%; border: 0; display: block; background: #05080a; }
 /* chapter jump navigation */
 #chapter-nav {

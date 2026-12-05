@@ -9,8 +9,12 @@
 <style>
   html,body{height:100%;margin:0;overflow:hidden;background:#05080a!important}
   #bg-gradient{display:none!important}
-  #map-boot-cover{position:fixed;inset:0;z-index:99999;background:#05080a;pointer-events:none}
+  #map-boot-cover{position:fixed;inset:0;z-index:99999;background:#05080a;pointer-events:none;display:flex;align-items:center;justify-content:center}
   #map-boot-cover.is-off{display:none}
+  #map-boot-cover .boot-inner{text-align:center;color:rgba(240,180,41,.9);font:11px/1.8 'PingFang SC',sans-serif;letter-spacing:.24em}
+  #map-boot-cover .boot-inner b{display:block;font:600 15px/2 'Songti SC',serif;letter-spacing:.18em;color:#f5f0e8}
+  #map-boot-cover .boot-inner i{display:block;width:38px;height:1px;margin:14px auto 0;background:linear-gradient(90deg,transparent,#f0b429,transparent);animation:bootline 1.6s ease-in-out infinite}
+  @keyframes bootline{0%,100%{opacity:.25;transform:scaleX(.6)}50%{opacity:1;transform:scaleX(1)}}
   #webgl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:auto;touch-action:none}
   #ui-container{position:fixed;inset:0;z-index:2;pointer-events:none}
   #ui-container > *{display:none!important}
@@ -44,6 +48,8 @@
   .map-close{position:absolute;top:12px;right:14px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(6,15,12,.72);color:#f5f0e8;font-size:18px;cursor:pointer}
   #map-next{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:99999;pointer-events:auto;cursor:pointer;border:1px solid rgba(240,180,41,.55);background:rgba(6,15,12,.8);color:#f0b429;border-radius:999px;padding:12px 22px;font:11px/1 'PingFang SC',sans-serif;letter-spacing:.16em;backdrop-filter:blur(14px);opacity:0;transition:opacity .4s}
   #map-next.is-on{opacity:1}
+  /* hide Zero stage5 waitlist HUD / CTA残留 */
+  .eg-track,.beta-note,.s5-controls,.map-panel{display:none!important}
 </style>
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script>try{sessionStorage.removeItem("zero:resume");}catch(_){}</script>
@@ -51,7 +57,7 @@
 </head>
 <body>
 <canvas id="webgl" role="img" aria-label="武汉六个调研现场"></canvas>
-<div id="map-boot-cover"></div>
+<div id="map-boot-cover"><div class="boot-inner"><b>正在进入六个现场</b>地图加载中 · 请稍候<i></i></div></div>
 <div id="ui-container"></div>
 
 <div id="map-ui">
@@ -108,7 +114,15 @@
   }
   function hideText() {
     const bw = window.__BW;
-    if (bw && bw.components && bw.components.textLayout && bw.components.textLayout.group) bw.components.textLayout.group.visible = false;
+    if (!bw || !bw.components) return;
+    if (bw.components.textLayout && bw.components.textLayout.group) bw.components.textLayout.group.visible = false;
+    // stage5 原版绿色 waitlist 环/文字/公司标记，全部隐藏；只保留地图平面与我们的 DOM 点位
+    for (const k of ['textRing','centerRing','ringHit','rippleRings','cylinder','cylParticles','markers']) {
+      const c = bw.components[k];
+      if (!c) continue;
+      if (c.group) c.group.visible = false;
+      if (c.visible !== undefined) c.visible = false;
+    }
   }
   function activate() {
     const mgr = window.__BWStageMgr;
@@ -118,7 +132,7 @@
     const iv=setInterval(()=>{ hideText(); if (window.__BWStage === 'stage5') { clearInterval(iv); showMap(); } }, 300);
   }
 
-  setTimeout(activate, 3200);
+  setTimeout(activate, 1200);
   setInterval(()=>{ hideText(); if (window.__BWStage === 'stage5') showMap(); }, 400);
 })();
 </script>

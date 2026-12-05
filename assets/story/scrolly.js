@@ -2449,6 +2449,7 @@
   const skipOpening = new URLSearchParams(location.search).get("opening") === "skip";
   if (skipOpening || previewGate || previewAct) { setTimeout(startStory, 200); }
   else if (!openingEl) setTimeout(startStory, 200);
+  setTimeout(preloadZeroMap, 2600);
   setTimeout(() => {
     if (started) return;
     hideOpening();

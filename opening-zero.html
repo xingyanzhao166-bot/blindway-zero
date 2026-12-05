@@ -98,6 +98,8 @@
     try { const pr = mgr.skipTo('stage3'); if (pr && pr.catch) pr.catch(e => console.warn('skipTo stage3', e)); } catch (e) { console.warn('skipTo stage3', e); }
     setTimeout(() => {
       try {
+        const fg0 = window.__BW && window.__BW.fgPass;
+        if (fg0 && fg0.uniforms && fg0.uniforms.uEnableOverlay) fg0.uniforms.uEnableOverlay.value = 0;
         const seg = mgr.segments && mgr.segments.find(s => s.id === 'stage3');
         if (seg && seg.holdTrigger) {
           seg.holdTrigger.showAt = 0.94;
@@ -126,6 +128,9 @@
         let done = false;
         const iv = setInterval(() => {
           patchTextures();
+          // 去掉 Zero 原版前景里的 3D 手；只保留盲文卡/燃烧/隧道
+          const fg = window.__BW && window.__BW.fgPass;
+          if (fg && fg.uniforms && fg.uniforms.uEnableOverlay) fg.uniforms.uEnableOverlay.value = 0;
           if (done) return;
           if (window.__BWStage !== 'stage3') return;
           if (!sweepStart) sweepStart = performance.now();
