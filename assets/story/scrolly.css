@@ -1329,6 +1329,18 @@ body.article-mode { background: #05080a; }
 #zero-opening-wrap.is-on { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity .85s ease, visibility 0s; }
 #zero-opening-wrap.is-off { opacity: 0; visibility: hidden; pointer-events: none; }
 #zero-opening { width: 100%; height: 100%; border: 0; display: block; background: #0d0902; }
+#zero-opening-loading {
+  position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 8px;
+  background: radial-gradient(ellipse at 50% 55%, #1a1003, #0d0902 72%);
+  color: rgba(245,240,232,.92); text-align: center; pointer-events: none;
+  transition: opacity .55s ease, visibility 0s linear .55s;
+}
+#zero-opening-loading b { font: 600 17px/1.4 "Songti SC","Noto Serif SC",serif; letter-spacing: .22em; color: #f0b429; }
+#zero-opening-loading span { font: 10px/1.6 "PingFang SC",sans-serif; letter-spacing: .18em; color: rgba(245,240,232,.5); }
+#zero-opening-loading i { display: block; width: 42px; height: 1px; margin-top: 10px; background: linear-gradient(90deg,transparent,#f0b429,transparent); animation: openingline 1.5s ease-in-out infinite; }
+@keyframes openingline { 0%,100% { opacity:.25; transform:scaleX(.6) } 50% { opacity:1; transform:scaleX(1) } }
+#zero-opening-wrap.is-stage3 #zero-opening-loading { opacity: 0; visibility: hidden; }
 /* Zero-style long-press transition (replaces the shattered mirror) */
 #advance-hold {
   position: fixed; inset: 0; z-index: 70;

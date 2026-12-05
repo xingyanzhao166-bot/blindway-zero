@@ -120,7 +120,9 @@
     const hideObj = (o) => {
       if (!o) return;
       if (Array.isArray(o)) { for (const x of o) hideObj(x); return; }
+      if (o.mesh) hideObj(o.mesh);
       if (o.group) o.group.visible = false;
+      if (o.fill) hideObj(o.fill);
       if (o.visible !== undefined) o.visible = false;
     };
     for (const k of ['textRing','centerRing','ringHit','rippleRings','cylinder','cylParticles','markers','tunnelGroup','tunnelModel','tunnelCircle']) {

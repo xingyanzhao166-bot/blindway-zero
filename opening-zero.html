@@ -99,6 +99,7 @@
     try { const pr = mgr.skipTo('stage3'); if (pr && pr.catch) pr.catch(e => console.warn('skipTo stage3', e)); } catch (e) { console.warn('skipTo stage3', e); }
     setTimeout(() => {
       try {
+        try { parent.postMessage({ type: 'bw:opening-stage3' }, '*'); } catch (_) {}
         const fg0 = window.__BW && window.__BW.fgPass;
         if (fg0 && fg0.uniforms && fg0.uniforms.uEnableOverlay) fg0.uniforms.uEnableOverlay.value = 0;
         const seg = mgr.segments && mgr.segments.find(s => s.id === 'stage3');

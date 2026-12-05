@@ -2383,6 +2383,8 @@
     zeroOpeningWrap.style.display = "block";
     zeroOpeningWrap.classList.add("is-on");
     zeroOpeningWrap.classList.remove("is-off");
+    zeroOpeningWrap.classList.remove("is-stage3");
+    setTimeout(() => { if (zeroOpeningWrap.classList.contains("is-on")) zeroOpeningWrap.classList.add("is-stage3"); }, 8000);
     const ping = () => { try { zeroOpeningFrame.contentWindow.postMessage({ type: "bw:start-opening" }, "*"); } catch (_) {} };
     ping();
     let tries = 0;
@@ -2453,6 +2455,7 @@
     if (!e || !e.data) return;
     if (e.data.type === "bw:gesture") armAudio();
     if (e.data.type === "bw:opening-done") { hideZeroOpening(); startStory(); }
+    if (e.data.type === "bw:opening-stage3" && zeroOpeningWrap) zeroOpeningWrap.classList.add("is-stage3");
     if (e.data.type === "bw:map-ready") mapReady = true;
     if (e.data.type === "bw:map-done") { hideZeroMap(); goFullStory(); }
   });
