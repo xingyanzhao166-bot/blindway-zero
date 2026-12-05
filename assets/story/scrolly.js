@@ -2393,6 +2393,9 @@
   function preloadZeroMap() {
     if (zeroMapFrame && !zeroMapFrame.getAttribute("src")) zeroMapFrame.src = "./map-zero.html";
   }
+  function preloadZeroOpening() {
+    if (zeroOpeningFrame && !zeroOpeningFrame.getAttribute("src")) zeroOpeningFrame.src = "./opening-zero.html";
+  }
   function showZeroMap() {
     if (!zeroMapWrap || !zeroMapFrame) return;
     if (zeroOpeningWrap) {
@@ -2449,6 +2452,7 @@
   const skipOpening = new URLSearchParams(location.search).get("opening") === "skip";
   if (skipOpening || previewGate || previewAct) { setTimeout(startStory, 200); }
   else if (!openingEl) setTimeout(startStory, 200);
+  if (!skipOpening && !previewGate && !previewAct) setTimeout(preloadZeroOpening, 1200);
   setTimeout(preloadZeroMap, 2600);
   setTimeout(() => {
     if (started) return;
