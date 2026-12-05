@@ -117,11 +117,14 @@
     if (!bw || !bw.components) return;
     if (bw.components.textLayout && bw.components.textLayout.group) bw.components.textLayout.group.visible = false;
     // stage5 原版绿色 waitlist 环/文字/公司标记，全部隐藏；只保留地图平面与我们的 DOM 点位
-    for (const k of ['textRing','centerRing','ringHit','rippleRings','cylinder','cylParticles','markers']) {
-      const c = bw.components[k];
-      if (!c) continue;
-      if (c.group) c.group.visible = false;
-      if (c.visible !== undefined) c.visible = false;
+    const hideObj = (o) => {
+      if (!o) return;
+      if (Array.isArray(o)) { for (const x of o) hideObj(x); return; }
+      if (o.group) o.group.visible = false;
+      if (o.visible !== undefined) o.visible = false;
+    };
+    for (const k of ['textRing','centerRing','ringHit','rippleRings','cylinder','cylParticles','markers','tunnelGroup','tunnelModel','tunnelCircle']) {
+      hideObj(bw.components[k]);
     }
   }
   let actTries = 0;
