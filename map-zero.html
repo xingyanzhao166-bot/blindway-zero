@@ -124,10 +124,14 @@
       if (c.visible !== undefined) c.visible = false;
     }
   }
+  let actTries = 0;
   function activate() {
     const mgr = window.__BWStageMgr;
     if (!mgr) { setTimeout(activate, 300); return; }
+    if (window.__BWStage === 'stage5') { showMap(); return; }
+    if (actTries++ > 30) return;
     try { const p = mgr.skipTo('stage5'); if (p && p.catch) p.catch(()=>{}); } catch(_) {}
+    setTimeout(() => { if (window.__BWStage !== 'stage5') activate(); }, 900);
     // no cloud/stage4 sweep: the long-press is the transition; this page is preloaded at stage5
     const iv=setInterval(()=>{ hideText(); if (window.__BWStage === 'stage5') { clearInterval(iv); showMap(); } }, 300);
   }
