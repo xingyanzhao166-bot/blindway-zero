@@ -126,6 +126,15 @@
     for (const k of ['textRing','centerRing','ringHit','rippleRings','cylinder','cylParticles','markers','tunnelGroup','tunnelModel','tunnelCircle']) {
       hideObj(bw.components[k]);
     }
+    // stage5 入场时的绿色 god-ray / ripple 前景，直接关掉，避免划过地图的绿色残影
+    if (bw.fgPass) {
+      const u = bw.fgPass.uniforms;
+      if (u) {
+        if (u.uEnableOverlay) u.uEnableOverlay.value = 0;
+        if (u.uEnableGodRays) u.uEnableGodRays.value = 0;
+        if (u.uRippleStrength) u.uRippleStrength.value = 0;
+      }
+    }
   }
   let actTries = 0;
   function activate() {
