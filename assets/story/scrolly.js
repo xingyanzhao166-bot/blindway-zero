@@ -2383,6 +2383,14 @@
     zeroOpeningWrap.style.display = "block";
     zeroOpeningWrap.classList.add("is-on");
     zeroOpeningWrap.classList.remove("is-off");
+    const ping = () => { try { zeroOpeningFrame.contentWindow.postMessage({ type: "bw:start-opening" }, "*"); } catch (_) {} };
+    ping();
+    let tries = 0;
+    const iv = setInterval(() => {
+      if (!zeroOpeningWrap.classList.contains("is-on")) { clearInterval(iv); return; }
+      ping();
+      if (++tries > 20) clearInterval(iv);
+    }, 250);
     document.body.style.overflow = "hidden";
   }
   function hideZeroOpening() {
@@ -2394,7 +2402,7 @@
     if (zeroMapFrame && !zeroMapFrame.getAttribute("src")) zeroMapFrame.src = "./map-zero.html";
   }
   function preloadZeroOpening() {
-    if (zeroOpeningFrame && !zeroOpeningFrame.getAttribute("src")) zeroOpeningFrame.src = "./opening-zero.html";
+    if (zeroOpeningFrame && !zeroOpeningFrame.getAttribute("src")) zeroOpeningFrame.src = "./opening-zero.html?defer=1";
   }
   function showZeroMap() {
     if (!zeroMapWrap || !zeroMapFrame) return;

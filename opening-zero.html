@@ -31,6 +31,7 @@
 (() => {
   window.onerror = (msg) => { if (String(msg).includes('redraw')) return true; return false; };
   const CLIP = false;
+  const DEFER = new URLSearchParams(location.search).get('defer') === '1';
   let started = false;
   let reachedStage3 = false;
   const brailleTex = (() => {
@@ -155,8 +156,13 @@
   }, 400);
 
   addEventListener('pointerdown', () => parent.postMessage({ type: 'bw:gesture' }, '*'), { once: true });
-  setTimeout(activate, 4200);
-  setTimeout(() => { const mgr = window.__BWStageMgr; if (mgr && window.__BWStage !== 'stage3') { try { mgr.skipTo('stage3'); } catch(_) {} } }, 8000);
+  if (!DEFER) {
+    setTimeout(activate, 4200);
+    setTimeout(() => { const mgr = window.__BWStageMgr; if (mgr && window.__BWStage !== 'stage3') { try { mgr.skipTo('stage3'); } catch(_) {} } }, 8000);
+  }
+  addEventListener('message', (e) => {
+    if (e && e.data && e.data.type === 'bw:start-opening') activate();
+  });
 })();
 </script>
 </body>
