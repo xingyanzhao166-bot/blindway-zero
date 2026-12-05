@@ -136,7 +136,7 @@
           if (done) return;
           if (window.__BWStage !== 'stage3') return;
           if (!sweepStart) sweepStart = performance.now();
-          const t = Math.min(1, (performance.now() - sweepStart) / 8500);
+          const t = Math.min(1, (performance.now() - sweepStart) / 12000);
           seatLocal(0.95 * t);
           if (t >= 1) {
             done = true;
